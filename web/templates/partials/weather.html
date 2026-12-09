@@ -1,0 +1,169 @@
+{{define "weather_widget"}}
+<section class="weather-card" aria-labelledby="weather-title">
+  <div class="weather-heading">
+    <div>
+      <p class="weather-eyebrow">Погода</p>
+      <h2 id="weather-title">Ростов-на-Дону</h2>
+    </div>
+    <span id="weather-updated" class="weather-updated" aria-live="polite">Загрузка...</span>
+  </div>
+
+  <div id="rostov-weather" class="weather-current" aria-live="polite">
+    <div class="weather-current-temperature">
+      <strong id="weather-temperature">--°</strong>
+      <span>Сейчас</span>
+    </div>
+    <div class="weather-current-copy">
+      <strong id="weather-description">Загрузка погоды...</strong>
+      <dl class="weather-current-meta">
+        <div>
+          <dt>Ветер</dt>
+          <dd id="weather-wind">—</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="weather-forecast">
+    <div class="weather-forecast-heading">
+      <h3>Прогноз на 5 дней</h3>
+      <span>Open-Meteo</span>
+    </div>
+    <div id="weather-forecast" class="weather-forecast-grid" aria-live="polite">
+      <p class="weather-loading">Загрузка прогноза...</p>
+    </div>
+  </div>
+
+  <script>
+    const weatherURL = 'https://api.open-meteo.com/v1/forecast' +
+      '?latitude=47.2357' +
+      '&longitude=39.7015' +
+      '&current=temperature_2m,wind_speed_10m,weather_code' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+      '&forecast_days=5' +
+      '&temperature_unit=celsius' +
+      '&wind_speed_unit=ms' +
+      '&timezone=Europe%2FMoscow';
+
+    const weatherDescriptions = {
+      0: 'Ясно',
+      1: 'Преимущественно ясно',
+      2: 'Переменная облачность',
+      3: 'Пасмурно',
+      45: 'Туман',
+      48: 'Изморозь',
+      51: 'Слабая морось',
+      53: 'Морось',
+      55: 'Сильная морось',
+      56: 'Ледяная морось',
+      57: 'Сильная ледяная морось',
+      61: 'Небольшой дождь',
+      63: 'Дождь',
+      65: 'Сильный дождь',
+      66: 'Ледяной дождь',
+      67: 'Сильный ледяной дождь',
+      71: 'Небольшой снег',
+      73: 'Снег',
+      75: 'Сильный снег',
+      77: 'Снежные зёрна',
+      80: 'Небольшой ливень',
+      81: 'Ливень',
+      82: 'Сильный ливень',
+      85: 'Небольшой снежный ливень',
+      86: 'Сильный снежный ливень',
+      95: 'Гроза',
+      96: 'Гроза с небольшим градом',
+      99: 'Гроза с сильным градом'
+    };
+
+    const describeWeather = code => weatherDescriptions[code] || 'Облачно';
+    const formatTemperature = value => {
+      const rounded = Math.round(value);
+      return `${rounded > 0 ? '+' : ''}${rounded}°`;
+    };
+    const formatForecastDay = (date, index) => {
+      if (index === 0) {
+        return 'Сегодня';
+      }
+      const label = new Intl.DateTimeFormat('ru-RU', { weekday: 'short' })
+        .format(new Date(`${date}T12:00:00`));
+      return label.charAt(0).toUpperCase() + label.slice(1);
+    };
+    const formatForecastDate = date => new Intl.DateTimeFormat('ru-RU', {
+      day: 'numeric',
+      month: 'short'
+    }).format(new Date(`${date}T12:00:00`));
+
+    fetch(weatherURL)
+      .then(res => {
+        if (!res.ok) {
+          throw new Error(`Open-Meteo returned ${res.status}`);
+        }
+        return res.json();
+      })
+      .then(data => {
+        if (!data.current || !data.daily) {
+          throw new Error('Open-Meteo response is incomplete');
+        }
+
+        document.getElementById('weather-temperature').textContent =
+          formatTemperature(data.current.temperature_2m);
+        document.getElementById('weather-description').textContent =
+          describeWeather(data.current.weather_code);
+        document.getElementById('weather-wind').textContent =
+          `${Math.round(data.current.wind_speed_10m)} м/с`;
+        document.getElementById('weather-updated').textContent = 'Данные Open-Meteo';
+
+        const forecast = data.daily.time.map((date, index) => {
+          const day = document.createElement('article');
+          day.className = 'weather-day';
+
+          const dayHeading = document.createElement('div');
+          dayHeading.className = 'weather-day-heading';
+
+          const dayName = document.createElement('strong');
+          dayName.textContent = formatForecastDay(date, index);
+
+          const dayDate = document.createElement('time');
+          dayDate.dateTime = date;
+          dayDate.textContent = formatForecastDate(date);
+          dayHeading.append(dayName, dayDate);
+
+          const temperatureRange = document.createElement('div');
+          temperatureRange.className = 'weather-day-range';
+          temperatureRange.textContent =
+            `${formatTemperature(data.daily.temperature_2m_max[index])} / ` +
+            `${formatTemperature(data.daily.temperature_2m_min[index])}`;
+          temperatureRange.setAttribute('aria-label', 'Максимальная и минимальная температура');
+
+          const description = document.createElement('p');
+          description.textContent = describeWeather(data.daily.weather_code[index]);
+
+          const precipitationValue = data.daily.precipitation_probability_max[index];
+          if (Number.isFinite(precipitationValue)) {
+            const precipitation = document.createElement('span');
+            precipitation.className = 'weather-day-precipitation';
+            precipitation.textContent = `Осадки: ${Math.round(precipitationValue)}%`;
+            day.append(dayHeading, temperatureRange, description, precipitation);
+          } else {
+            day.append(dayHeading, temperatureRange, description);
+          }
+
+          return day;
+        });
+
+        document.getElementById('weather-forecast').replaceChildren(...forecast);
+      })
+      .catch(error => {
+        console.error('Не удалось получить прогноз Open-Meteo', error);
+        document.getElementById('weather-description').textContent =
+          'Не удалось загрузить погоду';
+        document.getElementById('weather-wind').textContent = '—';
+        document.getElementById('weather-updated').textContent = 'Нет данных';
+        const forecast = document.getElementById('weather-forecast');
+        forecast.className = 'weather-forecast-grid weather-forecast-error';
+        forecast.textContent = 'Прогноз временно недоступен';
+      });
+  </script>
+</section>
+{{end}}

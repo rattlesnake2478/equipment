@@ -1,0 +1,121 @@
+{{define "content"}}
+<div class="detail-heading">
+    <div>
+        <p class="eyebrow">Карточка оборудования</p>
+        <div class="title-line">
+            <h1>{{.Equipment.Name}}</h1>
+            <span class="status {{statusClass .Equipment.Status}}">{{statusLabel .Equipment.Status}}</span>
+        </div>
+        <p class="lead">{{.Equipment.Model}} · <span class="mono">{{.Equipment.InventoryNumber}}</span></p>
+    </div>
+    <a class="button button-primary" href="/equipment/{{.Equipment.ID}}/edit">Редактировать</a>
+</div>
+
+<div class="detail-grid">
+    <section class="panel">
+        <div class="panel-heading">
+            <div><h2>Сведения</h2></div>
+        </div>
+        <dl class="details-list">
+            <div><dt>Местонахождение</dt><dd>{{.Equipment.LocationName}}</dd></div>
+            <div><dt>Ответственный</dt><dd>{{.Equipment.EmployeeName}}</dd></div>
+            <div><dt>Инвентарный номер</dt><dd class="mono">{{.Equipment.InventoryNumber}}</dd></div>
+            <div><dt>Создано</dt><dd>{{formatTime .Equipment.CreatedAt}}</dd></div>
+            <div><dt>Обновлено</dt><dd>{{formatTime .Equipment.UpdatedAt}}</dd></div>
+        </dl>
+    </section>
+
+    <section class="panel condition-panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Описание состояния</h2>
+                <p>Текущий комментарий к техническому состоянию.</p>
+            </div>
+        </div>
+        {{if .Equipment.ConditionNote}}
+        <p class="condition-note">{{.Equipment.ConditionNote}}</p>
+        {{else}}
+        <p class="muted">Дополнительное описание не указано.</p>
+        {{end}}
+    </section>
+</div>
+
+<section class="panel photo-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Фотографии</h2>
+            <p>До пяти файлов за раз, не более 10 МБ каждый.</p>
+        </div>
+    </div>
+
+    {{if .PhotoError}}<div class="form-alert" role="alert">{{.PhotoError}}</div>{{end}}
+
+    <form class="photo-upload" method="post" action="/equipment/{{.Equipment.ID}}/photos" enctype="multipart/form-data">
+        <label class="photo-file-field">
+            <span>Добавить фотографии</span>
+            <input type="file" name="photos" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>
+            <small>JPEG, PNG, WebP или GIF</small>
+        </label>
+        <button class="button button-primary" type="submit">Загрузить</button>
+    </form>
+
+    {{if .Photos}}
+    <div class="photo-grid">
+        {{range .Photos}}
+        <figure class="photo-item {{if .IsPrimary}}is-primary{{end}}">
+            <a class="photo-link" href="/media/{{.ID}}" target="_blank" rel="noopener">
+                <img src="/media/{{.ID}}" alt="{{.OriginalName}}" loading="lazy">
+            </a>
+            <figcaption>
+                <div class="photo-meta">
+                    <strong title="{{.OriginalName}}">{{.OriginalName}}</strong>
+                    <small>{{formatBytes .SizeBytes}}</small>
+                </div>
+                <div class="photo-actions">
+                    {{if .IsPrimary}}
+                    <span class="primary-badge">Главная</span>
+                    {{else}}
+                    <form method="post" action="/equipment/{{.EquipmentID}}/photos/{{.ID}}/primary">
+                        <button class="mini-button" type="submit">Сделать главной</button>
+                    </form>
+                    {{end}}
+                    <form method="post" action="/equipment/{{.EquipmentID}}/photos/{{.ID}}/delete">
+                        <button class="mini-button mini-button-danger" type="submit">Удалить</button>
+                    </form>
+                </div>
+            </figcaption>
+        </figure>
+        {{end}}
+    </div>
+    {{else}}
+    <div class="photo-empty">Фотографии пока не загружены.</div>
+    {{end}}
+</section>
+
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>История состояния</h2>
+            <p>Изменения технического состояния и его описания.</p>
+        </div>
+    </div>
+    {{if .History}}
+    <ol class="history-list">
+        {{range .History}}
+        <li>
+            <div class="history-marker"></div>
+            <div class="history-content">
+                <div class="history-top">
+                    <span class="status {{statusClass .Status}}">{{statusLabel .Status}}</span>
+                    <time>{{formatTime .RecordedAt}}</time>
+                </div>
+                {{if .ConditionNote}}<p>{{.ConditionNote}}</p>{{else}}<p class="muted">Без дополнительного описания.</p>{{end}}
+            </div>
+        </li>
+        {{end}}
+    </ol>
+    {{else}}
+    <p class="muted">История пока пуста.</p>
+    {{end}}
+</section>
+{{end}}

@@ -1,0 +1,78 @@
+{{define "content"}}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Обзор</p>
+        <h1>Состояние оборудования</h1>
+        <p class="lead">Актуальная сводка по всем единицам оборудования курорта.</p>
+    </div>
+    <a class="button button-primary" href="/equipment/new">Добавить оборудование</a>
+</section>
+
+<section class="metrics" aria-label="Сводные показатели">
+    <article class="metric metric-total">
+        <span class="metric-label">Всего</span>
+        <strong>{{.Counters.Total}}</strong>
+        <span class="metric-caption">единиц оборудования</span>
+    </article>
+    <article class="metric metric-operational">
+        <span class="metric-label">Исправно</span>
+        <strong>{{.Counters.Operational}}</strong>
+        <span class="metric-caption">готово к работе</span>
+    </article>
+    <article class="metric metric-faulty">
+        <span class="metric-label">Неисправно</span>
+        <strong>{{.Counters.Faulty}}</strong>
+        <span class="metric-caption">требует внимания</span>
+    </article>
+    <article class="metric metric-repair">
+        <span class="metric-label">На ремонте</span>
+        <strong>{{.Counters.UnderRepair}}</strong>
+        <span class="metric-caption">в обслуживании</span>
+    </article>
+</section>
+
+{{template "weather_widget" .}}
+
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Недавно обновлено</h2>
+            <p>Последние изменения карточек оборудования.</p>
+        </div>
+        <a class="text-link" href="/equipment">Весь список</a>
+    </div>
+
+    {{if .Recent}}
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Оборудование</th>
+                <th>Инвентарный номер</th>
+                <th>Место</th>
+                <th>Состояние</th>
+                <th>Обновлено</th>
+            </tr>
+            </thead>
+            <tbody>
+            {{range .Recent}}
+            <tr>
+                <td><a class="row-link" href="/equipment/{{.ID}}">{{.Name}}</a><small>{{.Model}}</small></td>
+                <td class="mono">{{.InventoryNumber}}</td>
+                <td>{{.LocationName}}</td>
+                <td><span class="status {{statusClass .Status}}">{{statusLabel .Status}}</span></td>
+                <td>{{formatTime .UpdatedAt}}</td>
+            </tr>
+            {{end}}
+            </tbody>
+        </table>
+    </div>
+    {{else}}
+    <div class="empty-state">
+        <h3>Оборудование пока не добавлено</h3>
+        <p>Создайте первую карточку, чтобы увидеть сводку и список.</p>
+        <a class="button button-primary" href="/equipment/new">Добавить оборудование</a>
+    </div>
+    {{end}}
+</section>
+{{end}}

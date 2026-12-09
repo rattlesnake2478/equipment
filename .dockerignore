@@ -1,0 +1,9 @@
+.git
+.gitignore
+.DS_Store
+bin
+data
+*.db
+*.db-shm
+*.db-wal
+*.log

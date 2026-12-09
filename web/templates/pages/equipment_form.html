@@ -1,0 +1,106 @@
+{{define "content"}}
+<div class="form-heading">
+    <div>
+        <p class="eyebrow">{{if .Editing}}Редактирование{{else}}Новая карточка{{end}}</p>
+        <h1>{{if .Editing}}Изменить оборудование{{else}}Добавить оборудование{{end}}</h1>
+        <p class="lead">Заполните сведения о единице оборудования и её текущем состоянии.</p>
+    </div>
+    <a class="text-link" href="/equipment">Вернуться к списку</a>
+</div>
+
+{{if .Errors}}
+<div class="form-alert" role="alert">Проверьте выделенные поля и повторите сохранение.</div>
+{{end}}
+
+<form class="equipment-form" method="post" action="{{.Action}}">
+    <section class="form-section">
+        <div class="section-heading">
+            <span class="section-number">01</span>
+            <div>
+                <h2>Основные сведения</h2>
+                <p>Идентификация оборудования в реестре.</p>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <label class="field">
+                <span>Название <b>*</b></span>
+                <input class="{{if index .Errors "name"}}invalid{{end}}" name="name" value="{{.Form.Name}}" maxlength="200" required autofocus>
+                {{with index .Errors "name"}}<small class="field-error">{{.}}</small>{{end}}
+            </label>
+            <label class="field">
+                <span>Модель <b>*</b></span>
+                <input class="{{if index .Errors "model"}}invalid{{end}}" name="model" value="{{.Form.Model}}" maxlength="200" required>
+                {{with index .Errors "model"}}<small class="field-error">{{.}}</small>{{end}}
+            </label>
+            <label class="field">
+                <span>Инвентарный номер <b>*</b></span>
+                <input class="{{if index .Errors "inventory_number"}}invalid{{end}}" name="inventory_number" value="{{.Form.InventoryNumber}}" maxlength="100" required>
+                {{with index .Errors "inventory_number"}}<small class="field-error">{{.}}</small>{{end}}
+            </label>
+        </div>
+    </section>
+
+    <section class="form-section">
+        <div class="section-heading">
+            <span class="section-number">02</span>
+            <div>
+                <h2>Размещение</h2>
+                <p>Кто отвечает за оборудование и где оно находится.</p>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <label class="field">
+                <span>Местонахождение <b>*</b></span>
+                <input class="{{if index .Errors "location_name"}}invalid{{end}}" name="location_name" value="{{.Form.LocationName}}" maxlength="200" list="locations" required>
+                <datalist id="locations">
+                    {{range .Suggestions.Locations}}<option value="{{.}}">{{end}}
+                </datalist>
+                {{with index .Errors "location_name"}}<small class="field-error">{{.}}</small>{{end}}
+            </label>
+            <label class="field">
+                <span>Ответственный сотрудник <b>*</b></span>
+                <input class="{{if index .Errors "employee_name"}}invalid{{end}}" name="employee_name" value="{{.Form.EmployeeName}}" maxlength="200" list="employees" required>
+                <datalist id="employees">
+                    {{range .Suggestions.Employees}}<option value="{{.}}">{{end}}
+                </datalist>
+                {{with index .Errors "employee_name"}}<small class="field-error">{{.}}</small>{{end}}
+            </label>
+        </div>
+    </section>
+
+    <section class="form-section">
+        <div class="section-heading">
+            <span class="section-number">03</span>
+            <div>
+                <h2>Техническое состояние</h2>
+                <p>Состояние сохраняется в истории при каждом изменении.</p>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <label class="field">
+                <span>Состояние <b>*</b></span>
+                <select class="{{if index .Errors "status"}}invalid{{end}}" name="status" required>
+                    {{range .StatusOptions}}
+                    <option value="{{.Value}}" {{if .Selected}}selected{{end}}>{{.Label}}</option>
+                    {{end}}
+                </select>
+                {{with index .Errors "status"}}<small class="field-error">{{.}}</small>{{end}}
+            </label>
+            <label class="field field-wide">
+                <span>Описание состояния</span>
+                <textarea class="{{if index .Errors "condition_note"}}invalid{{end}}" name="condition_note" maxlength="2000" rows="5" placeholder="Например: не включается после планового отключения">{{.Form.ConditionNote}}</textarea>
+                <small class="field-hint">До 2000 символов. Поле необязательное.</small>
+                {{with index .Errors "condition_note"}}<small class="field-error">{{.}}</small>{{end}}
+            </label>
+        </div>
+    </section>
+
+    <div class="form-actions">
+        <a class="button button-ghost" href="/equipment">Отмена</a>
+        <button class="button button-primary" type="submit">{{if .Editing}}Сохранить изменения{{else}}Добавить оборудование{{end}}</button>
+    </div>
+</form>
+{{end}}

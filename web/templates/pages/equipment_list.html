@@ -1,0 +1,71 @@
+{{define "content"}}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Реестр</p>
+        <h1>Оборудование</h1>
+        <p class="lead">Поиск по названию, модели, номеру, месту и ответственному сотруднику.</p>
+    </div>
+    <a class="button button-primary" href="/equipment/new">Добавить</a>
+</section>
+
+<form class="filter-bar" method="get" action="/equipment">
+    <label class="search-field">
+        <span>Поиск</span>
+        <input type="search" name="q" value="{{.Query}}" placeholder="Название, модель или инвентарный номер">
+    </label>
+    <label>
+        <span>Состояние</span>
+        <select name="status">
+            <option value="">Все состояния</option>
+            {{range .StatusOptions}}
+            <option value="{{.Value}}" {{if .Selected}}selected{{end}}>{{.Label}}</option>
+            {{end}}
+        </select>
+    </label>
+    <button class="button button-secondary" type="submit">Применить</button>
+    {{if or .Query .SelectedStatus}}<a class="clear-filter" href="/equipment">Сбросить</a>{{end}}
+</form>
+
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Найдено: {{.Count}}</h2>
+            {{if .Query}}<p>Результаты по запросу «{{.Query}}».</p>{{end}}
+        </div>
+    </div>
+
+    {{if .Items}}
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Оборудование</th>
+                <th>Инвентарный номер</th>
+                <th>Место</th>
+                <th>Ответственный</th>
+                <th>Состояние</th>
+                <th>Обновлено</th>
+            </tr>
+            </thead>
+            <tbody>
+            {{range .Items}}
+            <tr>
+                <td><a class="row-link" href="/equipment/{{.ID}}">{{.Name}}</a><small>{{.Model}}</small></td>
+                <td class="mono">{{.InventoryNumber}}</td>
+                <td>{{.LocationName}}</td>
+                <td>{{.EmployeeName}}</td>
+                <td><span class="status {{statusClass .Status}}">{{statusLabel .Status}}</span></td>
+                <td>{{formatTime .UpdatedAt}}</td>
+            </tr>
+            {{end}}
+            </tbody>
+        </table>
+    </div>
+    {{else}}
+    <div class="empty-state">
+        <h3>Ничего не найдено</h3>
+        <p>Измените параметры поиска или добавьте новую единицу оборудования.</p>
+    </div>
+    {{end}}
+</section>
+{{end}}
